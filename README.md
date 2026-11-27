@@ -1,5 +1,11 @@
 # Magpie — releases
 
+<a href="https://tommydoes.xyz"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/tde-white.png">
+  <img src="docs/images/tde-black.png" alt="" height="28" align="left">
+</picture></a> **By [Tommy Does Everything](https://tommydoes.xyz).**
+<br clear="left">
+
 Magpie is a small Windows app for getting media off the web and into the shape
 you need it in. Four pages named after what you actually came to do, and a
 fifth that puts them in an order:
