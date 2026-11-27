@@ -46,6 +46,10 @@ delete it from here — this file holds what Magpie *isn't*.
 | 10 | [Clipboard watcher on Download](#10-clipboard-watcher-on-download) |
 | 11 | [Dedupe by content, not by URL](#11-dedupe-by-content-not-by-url) |
 | 12 | [A Magpie extension for Chrome and Edge](#12-a-magpie-extension-for-chrome-and-edge) |
+| 13 | [A Reddit post, saved whole: media, text and comments](#13-a-reddit-post-saved-whole-media-text-and-comments) |
+| | **Needs thinking first** |
+| 14 | [Silent updates for a copy installed for all users](#14-silent-updates-for-a-copy-installed-for-all-users) |
+| 15 | [Quiet Music Chapters, absorbed into Magpie](#15-quiet-music-chapters-absorbed-into-magpie) |
 | | [**Watching**](#watching) — other projects worth reading for ideas |
 | | [**Parked**](#parked) — considered, and not obviously worth it |
 
@@ -339,6 +343,195 @@ High value, and each one contained enough to finish in a sitting or two.
   **Size.** Two days for the extension and Magpie's side; the store's
   review on top, so Magpie's side ships in the release after it is
   approved.
+
+### 13. A Reddit post, saved whole: media, text and comments
+
+- [ ] **The problem.** A Reddit link goes to gallery-dl, which saves the
+  post's images and videos and nothing else. With **Save metadata JSON**
+  ticked, the post's title and body text come along too, but only as a raw
+  `.json` beside each file. The comments, which are often why the post is
+  worth keeping, are not saved at all, and nothing ties the pieces together
+  into something you can open and read. Posts get deleted and threads get
+  locked, and today saving one means a web tool for the text and Magpie for
+  the media, with two folders that don't know about each other.
+
+  **What to build.** A **Save the post and its comments** choice for Reddit
+  rows, beside the Galleries card's media choice. It writes one folder per
+  post:
+  - **the media**, as gallery-dl saves it now: images, galleries, GIFs, and
+    v.redd.it videos with their sound joined in by ffmpeg (check that this
+    happens with Magpie's gallery-dl setup, since v.redd.it keeps picture
+    and sound apart);
+  - **the post**: title, author, subreddit, score, date, flair, body text,
+    and the link it points to if it is a link post;
+  - **the comments**, nested under their parents, each with author, score
+    and date, and `[deleted]` / `[removed]` ones left out or kept as a
+    placeholder, whichever you choose;
+  - **a page to read it on**, in the format you pick:
+    - **HTML** (`index.html`, the default): opens offline, shows the images
+      and videos from the folder's own copies, and folds comment threads;
+    - **Markdown** (`post.md`): the same, for notes apps and Obsidian;
+    - **plain text** (`post.txt`): replies shown by indenting;
+    - **PDF**: the HTML page printed by Edge, which every copy of Windows
+      11 has (`msedge --headless --print-to-pdf`), so nothing new to bundle;
+    - **JSON** (`post.json`): Reddit's own data, nested `replies` and all,
+      for anyone who wants to process it.
+
+  Options, under More options with the rest of the set-once settings:
+  - **how many comments**: none, the top N, or all, with a depth limit for
+    long reply chains;
+  - **sorted by** Reddit's own orders (best, top, new, controversial, old,
+    Q&A);
+  - **media linked in comments** (imgur and i.redd.it links people reply
+    with), off by default; gallery-dl's Reddit `comments` setting already
+    finds these.
+
+  **How it works.** Adding `.json` to a post's link returns the post and its
+  comment tree, and that is the whole of the reading. Big threads hide some
+  replies behind "load more comments" placeholders, each one another request
+  to `api/morechildren`. Magpie fetches them up to the comment limit, spaced
+  by the Galleries card's **Seconds between requests**, because Reddit caps
+  requests made without its official API. The Reddit sign-in Magpie already
+  takes from cookies (`cookies.py`) makes private and NSFW subreddits work,
+  and also raises that cap.
+
+  Keep it to one post per link. Saving a thread you're reading is the
+  normal use; bulk-saving a subreddit's text is where Reddit's terms object,
+  and gallery-dl already covers a subreddit's media.
+
+  **Where it came from.** Reddinbox's free
+  [Reddit thread downloader](https://reddinbox.com/free-tools/download-reddit-thread)
+  saves a thread's text and comments (up to 500, nested, with author, score
+  and date) as Markdown, TXT, PDF or JSON. It saves no media, gives no
+  choice of depth or sort, allows 5 threads a day without an account, runs
+  on their server, and its terms forbid automated use. So Magpie can't call
+  it; this entry is its formats done locally, with the media and the
+  options it doesn't have.
+
+  **Where it lands.** A new `magpie/reddit_archive.py` (fetch, expand,
+  write each format), `jobs/download.py` (run it after gallery-dl, in the
+  same folder), `routing.py`, the Galleries card in `gui/ui/download.slint`
+  and `gui/download.py`, and `settings.py`.
+
+  **Size.** A weekend: the fetching is small, and the HTML page, with its
+  folding and local media, is most of it. PDF and the other formats are an
+  evening on top.
+
+---
+
+## Needs thinking first
+
+### 14. Silent updates for a copy installed for all users
+
+- [ ] **The problem.** A copy installed for all users lives under Program
+  Files, where only an administrator can write, so every update is a
+  Windows permission prompt. Install Updates Automatically cannot keep its
+  promise there: since 2026.11.18 such a copy downloads the installer
+  ahead and waits for someone to click Install and answer the prompt. A
+  PC where Magpie is installed for everyone is exactly the one where
+  nobody wants to be asked, and where a forgotten copy falls furthest
+  behind.
+
+  **What to build.** What Chrome and Edge do: something that already runs
+  with the rights to install, set up once by the installer when the
+  administrator is there to say yes. The shape, to be argued with:
+
+  - The all-users installer registers a scheduled task running as the
+    system account, under a `\TommyDoesEverything\` task folder, and the
+    uninstaller removes it. Just-me installs never get one; they already
+    update silently.
+  - The task runs the updater from the program folder, where nobody but an
+    administrator can write. It reads the manifest itself, downloads the
+    installer into a folder only administrators can write to, checks its
+    SHA-256 against the manifest, and runs it silently.
+  - It takes nothing from the person using Magpie: no path, no file, no
+    version that is not the manifest's newest. A task running as the
+    system account that does what a user's file tells it is a way for
+    anyone on the PC to become an administrator.
+  - It installs only when no copy is open in any session (the installer
+    already waits on the `TommyDoesEverything.Magpie` mutex), so it runs at
+    logon and daily, and tries again later rather than closing anyone's
+    window.
+  - Whether it happens is the machine's choice, not one person's: a box in
+    the all-users installer, kept in the machine-wide part of the
+    registry. On such a copy the tick in Versions shows that choice
+    rather than changing it.
+
+  **What has to be settled first.**
+
+  - **Signing.** Today the only proof an update is genuine is the hash in
+    a manifest fetched from GitHub. With a person answering a prompt there
+    is a human in the loop; silently, as the system account, a stolen
+    GitHub account would run its code on every such PC. A signed
+    installer, checked before it runs, may have to come first.
+  - **One updater for every TommyDoesEverything app, or one each.** Every
+    app installed for all users has the same problem. A shared updater is
+    a convention for them all, so it is decided with the other apps, not
+    here alone.
+  - **What runs it.** `Magpie.exe` in an updater mode reuses the
+    download and hash code already tested, but unpacks a full copy of
+    Python as the system account to fetch one file. A small separate
+    updater is less code running with those rights.
+
+  **Where it lands.** `installer/Magpie.iss` (the task, the box, removing
+  both), `updates.py` (the updater mode), `gui/updates.py` (the tick on an
+  all-users copy).
+
+  **Size.** A weekend to build, after the decisions above. Testing it
+  properly needs a clean machine or Windows Sandbox for the all-users
+  install, update and uninstall.
+
+### 15. Quiet Music Chapters, absorbed into Magpie
+
+- [ ] **The problem.** Quiet Music Chapters
+  (`F:\Coding Projects\QuietMusic-Chapters`) is a second app with its own
+  installer, its own updater and its own releases repo, built for one
+  person. It turns a Quiet Music delivery (an `.htm` tracklist plus
+  hour-long mp3s) into chaptered, split and combined files, with no
+  re-encoding. Keeping it as a separate program means everything Magpie
+  learns about packaging and updating has to be done twice.
+
+  **Decided 2026-11-18.** Quiet Music Chapters gets one last release of its
+  own, with its remaining fixes and the Inno Setup installer from its
+  roadmap, so it can keep being used on its own. After that, Magpie works
+  towards doing everything it does, and it lives on inside Magpie. It does
+  not come in as a plugin. The plugin system in [Parked](#parked) and wave
+  5 of the parity plan is for sites and protocols, and building one for a
+  single tool costs the API without the payoff.
+
+  **What to build**, in this order:
+
+  1. **The engine, as a command.** Port the engine (about 685 lines of JS:
+     MP3 frames, ID3 chapters, CUE, m3u8, zip) to Python beside `jobs/`,
+     as `magpie chapters <delivery>`. Do this after wave 3 part A, so it
+     shares the command-line design. It is the headless mode Quiet Music
+     Chapters' own roadmap waits for before it retires its `.ps1`. Dropping
+     a delivery onto Magpie is recognised and routed to it, so it needs no
+     tab of its own.
+  2. **The window, with Trim.** Refine's green Start / red End waveform
+     editors are the in and out points [Trim and
+     crop](#2-trim-and-crop--the-content-magpie-cannot-touch) needs. Build
+     that editor once in Slint for Trim, then Refine is the same editor
+     used once per track. The other steps (Output, Order, Save) are lists
+     and ticks Magpie already draws.
+  3. **The handover.** When Magpie can do everything Quiet Music Chapters
+     can, its updater makes one last update that installs Magpie and moves
+     its saved projects across, and its releases repo freezes. Plan this
+     with the QuietMusic-Chapters session, since it is a change to that
+     app's updater.
+
+  **Not taken:** opening the existing HTML page in a WebView2 window from
+  Magpie. It would be quick, since the page already talks to its host
+  through a `platform` object, but it brings back the UI technology the
+  toolkit trial rejected, and it is only worth it as a
+  bridge, which the final release makes unnecessary.
+
+  **Where it lands.** A new engine module beside `jobs/`, a `chapters`
+  command, the drop routing, and later a page in `gui/` that shares Trim's
+  editor.
+
+  **Size.** A weekend for the engine and the command. The window arrives
+  with Trim's week, plus a few evenings for the steps around it.
 
 ---
 
