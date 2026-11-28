@@ -40,6 +40,8 @@ server, and video streams (`.m3u8`, `.mpd`) go in the same list.
 
 ![Magpie's download list with downloads under way, in the dark theme](docs/images/downloading-dark.png)
 
+Magpie keeps yt-dlp, the engine behind most downloads, up to date by itself, so a site changing under it is usually fixed by the next day without you doing anything.
+
 Paste a **Reddit** post and you can have just its video or pictures, or the
 whole post: its media, its text and its comments in one folder, with a page
 to read it on.
@@ -55,6 +57,10 @@ For anything behind a sign-in, export the site's cookies with the
 browser extension: Magpie notices the file in your Downloads folder when
 you switch back to it, offers to use it, and deletes it once it has the
 cookies. IMDb needs this too, for its images.
+
+Shrink can write **AV1**, which looks clearly better at the same size,
+and Convert can **burn subtitles into the picture**, so they show on
+Instagram, TikTok and in editors.
 
 Convert, Resize and Shrink work on files from anywhere, not only on things
 Magpie downloaded. Drag them onto the window and they land on the page you

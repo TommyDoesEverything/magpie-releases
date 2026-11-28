@@ -38,12 +38,9 @@ delete it from here — this file holds what Magpie *isn't*.
 | 3 | [Hardware acceleration beyond NVIDIA](#3-hardware-acceleration-beyond-nvidia) |
 | 4 | [A results ledger](#4-a-results-ledger) |
 | 5 | [A CLI, and Explorer's right-click menu](#5-a-cli-and-explorers-right-click-menu) |
-| 6 | [AV1 on the Shrink tab](#6-av1-on-the-shrink-tab) |
 | | **Small wins** |
 | 7 | [Thumbnails in the queues](#7-thumbnails-in-the-queues) |
-| 8 | [Subtitle burn-in](#8-subtitle-burn-in) |
 | 9 | [The queue survives a restart](#9-the-queue-survives-a-restart) |
-| 10 | [Clipboard watcher on Download](#10-clipboard-watcher-on-download) |
 | 11 | [Dedupe by content, not by URL](#11-dedupe-by-content-not-by-url) |
 | 12 | [A Magpie extension for Chrome and Edge](#12-a-magpie-extension-for-chrome-and-edge) |
 | | **Needs thinking first** |
@@ -222,25 +219,6 @@ High value, and each one contained enough to finish in a sitting or two.
   **Size.** A weekend for the CLI. The shell integration is a day and a lot
   of care about uninstalling cleanly.
 
-### 6. AV1 on the Shrink tab
-
-- [ ] **The problem.** Shrink's whole job is *fit inside N MB and look as good
-  as possible*, and it does it with H.264 — a codec from 2003. SVT-AV1 at the
-  same bitrate looks meaningfully better, often on the order of 30%. This is
-  the one tab where the codec choice directly serves the tab's stated
-  purpose, and it is the tab with the least codec choice.
-
-  **What to build.** SVT-AV1 as an option on Shrink, with the honest warning
-  attached: it is slower, and it will not play everywhere H.264 plays. Which
-  makes it a choice rather than a default — and makes it wrong for the
-  Discord target in
-  [Send it to…](#1-send-it-to--flows-for-the-places-files-go), which needs
-  universal playback more than it needs the last 30%.
-
-  **Where it lands.** `codecs.py`, the shrink job builder.
-
-  **Size.** An evening.
-
 ---
 
 ## Small wins
@@ -257,15 +235,6 @@ High value, and each one contained enough to finish in a sitting or two.
   This is also what makes [Trim](#2-trim-and-crop--the-content-magpie-cannot-touch)
   bearable, so the two are worth doing in that order.
 
-### 8. Subtitle burn-in
-
-- [ ] **The problem.** Magpie downloads subtitles and then cannot burn them
-  in. Soft subtitles vanish on Instagram, on TikTok, and on import to
-  Premiere — which are three of the places the files are going.
-
-  **What to build.** `-vf subtitles=` on the Convert tab, taking either an
-  embedded track or a sidecar `.srt`/`.vtt`.
-
 ### 9. The queue survives a restart
 
 - [ ] **The problem.** Convert rows each carry the settings that were showing
@@ -275,20 +244,6 @@ High value, and each one contained enough to finish in a sitting or two.
 
   **What to build.** Write the queue to `profiles/` with everything else, and
   offer it back on the next launch rather than restoring it silently.
-
-### 10. Clipboard watcher on Download
-
-- [ ] **The problem.** Copy a link, switch to Magpie, click Paste. The middle
-  step is the program asking to be told something it could have noticed.
-
-  **What to build.** An opt-in *Watch the clipboard* tick: a copied URL
-  appends itself to the box. Off by default — a program that reads your
-  clipboard unasked is not a good neighbour.
-
-  **The smaller answer shipped first.** Magpie now looks once, when it
-  comes to the front with the link box empty, and *offers* a copied link
-  rather than taking it. Build the watcher only if that turns out not to
-  be enough. [yoinks](#watching) has the same idea on its own list.
 
 ### 11. Dedupe by content, not by URL
 
@@ -486,7 +441,7 @@ anything worth having becomes an entry above — or a line in
 
 | Project | What it is | Read to | Taken from it |
 | --- | --- | --- | --- |
-| [pablostanley/yoinks](https://github.com/pablostanley/yoinks) | A terminal downloader over yt-dlp: paste a link, pick a resolution, done | `6f03720` (2026-07-16) | [10](#10-clipboard-watcher-on-download) — and, shipped in 2.27, the capped presets, failure reasons, Stop's tidy-up, speed and time left, Recent links, the copied-link offer and Pick Quality |
+| [pablostanley/yoinks](https://github.com/pablostanley/yoinks) | A terminal downloader over yt-dlp: paste a link, pick a resolution, done | `6f03720` (2026-07-16) | Nothing open. Shipped in 2.27: the capped presets, failure reasons, Stop's tidy-up, speed and time left, Recent links, the copied-link offer and Pick Quality; in 2026.11.27.1, the clipboard watcher |
 
 Read and not taken from yoinks: its terminal interface, mouse handling and
 themes (Magpie is a Tk window with its own), fetching yt-dlp on first run
