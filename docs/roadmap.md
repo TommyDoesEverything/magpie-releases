@@ -46,7 +46,6 @@ delete it from here — this file holds what Magpie *isn't*.
 | 10 | [Clipboard watcher on Download](#10-clipboard-watcher-on-download) |
 | 11 | [Dedupe by content, not by URL](#11-dedupe-by-content-not-by-url) |
 | 12 | [A Magpie extension for Chrome and Edge](#12-a-magpie-extension-for-chrome-and-edge) |
-| 13 | [A Reddit post, saved whole: media, text and comments](#13-a-reddit-post-saved-whole-media-text-and-comments) |
 | | **Needs thinking first** |
 | 14 | [Silent updates for a copy installed for all users](#14-silent-updates-for-a-copy-installed-for-all-users) |
 | 15 | [Quiet Music Chapters, absorbed into Magpie](#15-quiet-music-chapters-absorbed-into-magpie) |
@@ -343,79 +342,6 @@ High value, and each one contained enough to finish in a sitting or two.
   **Size.** Two days for the extension and Magpie's side; the store's
   review on top, so Magpie's side ships in the release after it is
   approved.
-
-### 13. A Reddit post, saved whole: media, text and comments
-
-- [ ] **The problem.** A Reddit link goes to gallery-dl, which saves the
-  post's images and videos and nothing else. With **Save metadata JSON**
-  ticked, the post's title and body text come along too, but only as a raw
-  `.json` beside each file. The comments, which are often why the post is
-  worth keeping, are not saved at all, and nothing ties the pieces together
-  into something you can open and read. Posts get deleted and threads get
-  locked, and today saving one means a web tool for the text and Magpie for
-  the media, with two folders that don't know about each other.
-
-  **What to build.** A **Save the post and its comments** choice for Reddit
-  rows, beside the Galleries card's media choice. It writes one folder per
-  post:
-  - **the media**, as gallery-dl saves it now: images, galleries, GIFs, and
-    v.redd.it videos with their sound joined in by ffmpeg (check that this
-    happens with Magpie's gallery-dl setup, since v.redd.it keeps picture
-    and sound apart);
-  - **the post**: title, author, subreddit, score, date, flair, body text,
-    and the link it points to if it is a link post;
-  - **the comments**, nested under their parents, each with author, score
-    and date, and `[deleted]` / `[removed]` ones left out or kept as a
-    placeholder, whichever you choose;
-  - **a page to read it on**, in the format you pick:
-    - **HTML** (`index.html`, the default): opens offline, shows the images
-      and videos from the folder's own copies, and folds comment threads;
-    - **Markdown** (`post.md`): the same, for notes apps and Obsidian;
-    - **plain text** (`post.txt`): replies shown by indenting;
-    - **PDF**: the HTML page printed by Edge, which every copy of Windows
-      11 has (`msedge --headless --print-to-pdf`), so nothing new to bundle;
-    - **JSON** (`post.json`): Reddit's own data, nested `replies` and all,
-      for anyone who wants to process it.
-
-  Options, under More options with the rest of the set-once settings:
-  - **how many comments**: none, the top N, or all, with a depth limit for
-    long reply chains;
-  - **sorted by** Reddit's own orders (best, top, new, controversial, old,
-    Q&A);
-  - **media linked in comments** (imgur and i.redd.it links people reply
-    with), off by default; gallery-dl's Reddit `comments` setting already
-    finds these.
-
-  **How it works.** Adding `.json` to a post's link returns the post and its
-  comment tree, and that is the whole of the reading. Big threads hide some
-  replies behind "load more comments" placeholders, each one another request
-  to `api/morechildren`. Magpie fetches them up to the comment limit, spaced
-  by the Galleries card's **Seconds between requests**, because Reddit caps
-  requests made without its official API. The Reddit sign-in Magpie already
-  takes from cookies (`cookies.py`) makes private and NSFW subreddits work,
-  and also raises that cap.
-
-  Keep it to one post per link. Saving a thread you're reading is the
-  normal use; bulk-saving a subreddit's text is where Reddit's terms object,
-  and gallery-dl already covers a subreddit's media.
-
-  **Where it came from.** Reddinbox's free
-  [Reddit thread downloader](https://reddinbox.com/free-tools/download-reddit-thread)
-  saves a thread's text and comments (up to 500, nested, with author, score
-  and date) as Markdown, TXT, PDF or JSON. It saves no media, gives no
-  choice of depth or sort, allows 5 threads a day without an account, runs
-  on their server, and its terms forbid automated use. So Magpie can't call
-  it; this entry is its formats done locally, with the media and the
-  options it doesn't have.
-
-  **Where it lands.** A new `magpie/reddit_archive.py` (fetch, expand,
-  write each format), `jobs/download.py` (run it after gallery-dl, in the
-  same folder), `routing.py`, the Galleries card in `gui/ui/download.slint`
-  and `gui/download.py`, and `settings.py`.
-
-  **Size.** A weekend: the fetching is small, and the HTML page, with its
-  folding and local media, is most of it. PDF and the other formats are an
-  evening on top.
 
 ---
 

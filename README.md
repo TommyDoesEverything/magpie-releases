@@ -27,9 +27,22 @@ size, so you can choose by megabytes rather than by guesswork. While a
 download runs, each row says how fast it's coming down and how long is
 left; if one fails, it says why — *"Video unavailable. This video is
 private"* — rather than pointing at the log. **Recent** brings back the last
-fifty links, a link you've just copied is offered when you switch to Magpie,
-and **Stop** takes its half-written files with it. Right-click any box for
-Cut, Copy and Paste.
+fifty links, and a link you've just copied is offered when you switch to
+Magpie. Right-click any box for Cut, Copy and Paste.
+
+The list is a download list: add links while others are coming down, pause
+one and resume it later, even after closing Magpie, and download a finished
+one again at another quality. Close the window while downloads run and
+Magpie carries on from the notification area, with a small progress window,
+and tells you when they're done. Big files can come down over several
+connections at once, and FTP links, single files out of a zip on a web
+server, and video streams (`.m3u8`, `.mpd`) go in the same list.
+
+![Magpie's download list with downloads under way, in the dark theme](docs/images/downloading-dark.png)
+
+Paste a **Reddit** post and you can have just its video or pictures, or the
+whole post: its media, its text and its comments in one folder, with a page
+to read it on.
 
 **What to get** is Video, Audio only or Images, for any link: Images
 takes a video's thumbnail without the video, a gallery's images without its
@@ -49,9 +62,6 @@ dropped them on; drop a folder on a **Save to** and that is where the
 results go.
 
 ![Magpie converting three clips, with the Activity pane open](docs/images/running-dark.png)
-
-The window was redrawn for this version: the same five jobs and the same
-settings, in a window where everything lines up, light and dark alike.
 
 Each of those three takes **video, images and audio** alike, and works out
 which is which from the file itself — so a folder of clips, stills and songs
