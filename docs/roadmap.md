@@ -43,9 +43,12 @@ delete it from here — this file holds what Magpie *isn't*.
 | 9 | [The queue survives a restart](#9-the-queue-survives-a-restart) |
 | 11 | [Dedupe by content, not by URL](#11-dedupe-by-content-not-by-url) |
 | 12 | [A Magpie extension for Chrome and Edge](#12-a-magpie-extension-for-chrome-and-edge) |
+| 18 | [Several connections, tried on YouTube](#18-several-connections-tried-on-youtube) |
+| 19 | [A guide for AI assistants](#19-a-guide-for-ai-assistants) |
 | | **Needs thinking first** |
 | 14 | [Silent updates for a copy installed for all users](#14-silent-updates-for-a-copy-installed-for-all-users) |
 | 15 | [Quiet Music Chapters, absorbed into Magpie](#15-quiet-music-chapters-absorbed-into-magpie) |
+| 16 | [Uninstalling while Magpie is open](#16-uninstalling-while-magpie-is-open) |
 | | [**Watching**](#watching) — other projects worth reading for ideas |
 | | [**Parked**](#parked) — considered, and not obviously worth it |
 
@@ -192,6 +195,10 @@ High value, and each one contained enough to finish in a sitting or two.
 
 ### 5. A CLI, and Explorer's right-click menu
 
+  *Noted 2026-12-26: the commands and the Explorer menu have shipped since
+  this was written. Check what is left against the README, then remove this
+  entry.*
+
 - [ ] **The problem.** `entry.py` handles `--check` and
   `--backend` and nothing else, so Magpie cannot be scripted, scheduled, or
   pointed at a folder — which is a strange thing to be true of a program
@@ -298,6 +305,34 @@ High value, and each one contained enough to finish in a sitting or two.
   review on top, so Magpie's side ships in the release after it is
   approved.
 
+### 18. Several connections, tried on YouTube
+
+- [ ] **The problem.** Reported 2026-12-26 from one PC: raising Connections
+  per file gave an error on YouTube.
+
+  **What was done.** Fixed the same day as far as it could be tried here: a
+  link aria2c fails on is tried again without it, and the two settings are
+  one, Connections per download (README, Speed limit and proxy). Checked
+  against a local server that refuses aria2c part-way, not on YouTube
+  itself, which asked this PC to sign in.
+
+  **What is left.** Released in 2026.12.26. Hear from that PC once it has
+  it. Any video that was retried there after the error should be downloaded
+  again, as it may be damaged. If aria2c fails on every YouTube link, skip
+  it there from the start rather than after the first refusal.
+
+### 19. A guide for AI assistants
+
+- [ ] **The problem.** An assistant that can run commands can already use
+  Magpie: `magpie probe --json`, `magpie get`, `magpie tasks --json`
+  (README, the command line). Nothing tells it so, or how.
+
+  **What to build.** Suggested 2026-12-26, not decided. First a short guide
+  to the commands, as a skill file an assistant can load. An MCP server only
+  if Magpie is wanted inside chat apps that cannot run commands.
+
+  **Size.** An evening for the guide.
+
 ---
 
 ## Needs thinking first
@@ -345,10 +380,20 @@ High value, and each one contained enough to finish in a sitting or two.
     is a human in the loop; silently, as the system account, a stolen
     GitHub account would run its code on every such PC. A signed
     installer, checked before it runs, may have to come first.
+
+    It matters for ordinary installs too. Smart App Control blocked the
+    unsigned `Magpie.exe` on another PC (photo of 2026-12-13, and
+    [issue 6](https://github.com/TommyDoesEverything/magpie-releases/issues/6)).
+    Unlike SmartScreen it has no "Run anyway" and no exception for one app:
+    either Magpie is signed with a trusted certificate, or that PC's owner
+    turns Smart App Control off. Decided 2026-12-23, for Magpie as for
+    Quiet Music Chapters: no paid certificate for now, perhaps later.
   - **One updater for every TommyDoesEverything app, or one each.** Every
     app installed for all users has the same problem. A shared updater is
     a convention for them all, so it is decided with the other apps, not
-    here alone.
+    here alone. Quiet Music Chapters answered on 2026-12-23: it has no
+    task, service or updater account, no preference, and no reason to wait
+    for a shared one, since Magpie is to absorb it.
   - **What runs it.** `Magpie.exe` in an updater mode reuses the
     download and hash code already tested, but unpacks a full copy of
     Python as the system account to fetch one file. A small separate
@@ -376,7 +421,13 @@ High value, and each one contained enough to finish in a sitting or two.
   own, with its remaining fixes and the Inno Setup installer from its
   roadmap, so it can keep being used on its own. After that, Magpie works
   towards doing everything it does, and it lives on inside Magpie. It does
-  not come in as a plugin. The plugin system in [Parked](#parked) and wave
+  not come in as a plugin. That last release is out: 1.9.0, reported
+  2026-12-23, with an installer modelled on Magpie's (AppId
+  `{CBD2D17A-8040-4C3D-BBA0-769891736225}`, settings in
+  `%LOCALAPPDATA%\TommyDoesEverything\Quiet Music Chapters`, mutexes
+  `TommyDoesEverything.QuietMusicChapters` and
+  `TommyDoesEverything.QuietMusicChaptersSetup`, update switch
+  `/QMCUPDATE=1`). The plugin system in [Parked](#parked) and wave
   5 of the parity plan is for sites and protocols, and building one for a
   single tool costs the API without the payoff.
 
@@ -413,6 +464,17 @@ High value, and each one contained enough to finish in a sitting or two.
 
   **Size.** A weekend for the engine and the command. The window arrives
   with Trim's week, plus a few evenings for the steps around it.
+
+### 16. Uninstalling while Magpie is open
+
+- [ ] **To test first.** Quiet Music Chapters, whose installer is modelled on
+  Magpie's, found that uninstalling with the app open left the exe behind
+  and removed the uninstaller. `installer/Magpie.iss` has no check for it
+  either, so Magpie may do the same; nobody has tried.
+
+  **The fix, if it does.** An `InitializeUninstall` that checks the
+  `TommyDoesEverything.Magpie` mutex and asks for Magpie to be closed. A
+  silent uninstall stops with exit code 1 instead of asking.
 
 ---
 

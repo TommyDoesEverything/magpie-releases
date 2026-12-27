@@ -23,7 +23,8 @@ fifth that puts them in an order:
 The Download page tells you what you're getting before you get it. Every
 link in the list says where it is going, and **Choose for each link** looks
 at the videos and lists the resolutions they really have, each with its
-size, so you can choose by megabytes rather than by guesswork. While a
+size, so you can choose by megabytes rather than by guesswork. For Audio
+only it lists the audio each link has, by bitrate and format. While a
 download runs, each row says how fast it's coming down and how long is
 left; if one fails, it says why — *"Video unavailable. This video is
 private"* — rather than pointing at the log. **Recent** brings back the last
@@ -121,8 +122,8 @@ This only happens on that first download — when Magpie updates itself, the new
 copy doesn't carry the download marker that triggers the warning.
 
 On first run Magpie offers to fetch `yt-dlp.exe`, and offers `ffmpeg` the
-first time something needs it (about 73 MB — it's what joins the best video to
-the best audio). Everything else it might want is offered the same way, when
+first time a download needs it (about 73 MB — it's what joins the best video to
+the best audio), then starts that download by itself. Everything else it might want is offered the same way, when
 and only when something asks for it: `pngquant` for shrinking images, and a
 fuller `ffmpeg` build for one voice codec. Two of the fifteen audio formats
 need something extra, and Magpie says so in the panel rather than at the end
@@ -151,6 +152,9 @@ the new version's installer. Windows asks for permission; say no and nothing
 changes. Say yes and Magpie closes, updates, and opens again by itself.
 Automatic installs don't apply to it, since each one needs that prompt
 answered.
+
+To try new versions early, choose **Preview** under **Settings → Updates →
+Magpie releases**. Stable is the default, and is never offered a preview.
 
 Your settings, cookies, and downloaded files are never touched by an update.
 The version being replaced is kept beside the app as `Magpie.prev.exe`; if a
